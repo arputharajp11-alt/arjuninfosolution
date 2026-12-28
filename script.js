@@ -15,7 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
       navToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    // Close menu when clicking a link
     primaryNav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
         primaryNav.classList.remove("open");
@@ -24,29 +23,69 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Portfolio category filter
-  const filterButtons = document.querySelectorAll(".filter-btn");
-  const projectCards = document.querySelectorAll(".project-card");
+  // Interactive Capabilities Switcher (GeekyAnts-style tabs)
+  const switcherTabs = document.querySelectorAll(".switcher-tab");
+  const capPanels = document.querySelectorAll(".cap-panel");
 
-  filterButtons.forEach((btn) => {
+  switcherTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-cap");
+
+      switcherTabs.forEach((t) => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      capPanels.forEach((p) => p.classList.remove("active"));
+
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+      const activePanel = document.getElementById(`cap-${target}`);
+      if (activePanel) {
+        activePanel.classList.add("active");
+      }
+    });
+  });
+
+  // Scroll reveal animation
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("visible"));
+  }
+
+  // Engagement Model quick-select -> scrolls to contact form and pre-fills details
+  const serviceSelect = document.getElementById("service");
+  const messageField = document.getElementById("message");
+
+  document.querySelectorAll(".select-plan-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const filter = btn.getAttribute("data-filter");
-
-      filterButtons.forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-
-      projectCards.forEach((card) => {
-        const category = card.getAttribute("data-category");
-        if (filter === "all" || category === filter) {
-          card.classList.remove("hidden");
-        } else {
-          card.classList.add("hidden");
-        }
-      });
+      const serviceVal = btn.getAttribute("data-service") || "";
+      const planName = btn.getAttribute("data-plan") || "";
+      if (serviceSelect && serviceVal) {
+        serviceSelect.value = serviceVal;
+      }
+      if (messageField && planName) {
+        messageField.value = `Hi Arjun Info Solution, I'm interested in the "${planName}" engagement model. Please share next steps.`;
+      }
+      const contactSection = document.getElementById("contact");
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: "smooth" });
+      }
+      if (messageField) {
+        setTimeout(() => messageField.focus(), 450);
+      }
     });
   });
 
@@ -78,15 +117,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Open default mail client with pre-filled inquiry as a zero-backend fallback
-      const subject = encodeURIComponent(`New Inquiry: ${service} — ${name}`);
+      const subject = encodeURIComponent(`New Project Brief: ${service} — ${name}`);
       const body = encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nService: ${service}\n\nDetails:\n${message}`
+        `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nPrimary Focus: ${service}\n\nProject Brief:\n${message}`
       );
       window.location.href = `mailto:contact@arjuninfosolution.in?subject=${subject}&body=${body}`;
 
       formFeedback.textContent =
-        "Thank you! Your email client has been opened with your inquiry details.";
+        "Thank you! Your email client has been opened with your project brief.";
       formFeedback.classList.add("success");
       contactForm.reset();
     });
