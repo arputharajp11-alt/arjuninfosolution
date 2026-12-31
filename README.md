@@ -12,7 +12,7 @@ A fast, responsive static website built with HTML, CSS, and vanilla JavaScript.
 
 1. **Update Contact Details** in `index.html`:
    - Replace `+91 90000 00000` with your real phone / WhatsApp number.
-   - Confirm or update `contact@arjuninfosolution.in` (also in `script.js`).
+   - Confirm or update `info@arjuninfosolution.in` (also in `script.js`).
 2. **Optional Contact Form Backend**:
    - Currently, submitting the form validates inputs and opens the visitor's email client (`mailto:`).
    - To receive form submissions directly without opening an email app, connect the form to a static form service such as [Web3Forms](https://web3forms.com/) or [Formspree](https://formspree.io/).

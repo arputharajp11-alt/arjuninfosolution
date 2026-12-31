@@ -130,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const phone = contactForm.phone ? contactForm.phone.value.trim() : "";
       const company = contactForm.company ? contactForm.company.value.trim() : "";
       const service = contactForm.service.value.trim();
+      const sector = contactForm.sector ? contactForm.sector.value : "";
       const budget = contactForm.budget ? contactForm.budget.value : "";
       const timeline = contactForm.timeline ? contactForm.timeline.value : "";
       const scale = contactForm.scale ? contactForm.scale.value : "";
@@ -155,19 +156,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        const res = await fetch("https://formsubmit.co/ajax/contact@arjuninfosolution.in", {
+        const res = await fetch("/api/contact", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
           body: JSON.stringify({
-            _subject: `New Project Brief: ${service} — ${name}`,
             name,
             email,
             phone: phone || "Not provided",
             company: company || "Not provided",
             service,
+            sector,
             budget,
             timeline,
             scale,
@@ -179,16 +180,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!res.ok) throw new Error("Network response was not ok");
 
         formFeedback.textContent =
-          "Project brief received! Our team will respond within 1 business day.";
+          "Project brief saved! Our team will respond within 1 business day.";
         formFeedback.classList.add("success");
         contactForm.reset();
       } catch {
-        // Fallback to mailto if FormSubmit endpoint is blocked/offline
+        // Fallback to mailto if /api/contact is unavailable (e.g. local static preview)
         const subject = encodeURIComponent(`New Project Brief: ${service} — ${name}`);
         const body = encodeURIComponent(
-          `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nCompany: ${company || "Not provided"}\nService: ${service}\nScale: ${scale}\nBudget: ${budget}\nTimeline: ${timeline}\nNDA Requested: ${nda}\n\nDetails:\n${message}`
+          `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nCompany: ${company || "Not provided"}\nService: ${service}\nSector: ${sector}\nScale: ${scale}\nBudget: ${budget}\nTimeline: ${timeline}\nNDA Requested: ${nda}\n\nDetails:\n${message}`
         );
-        window.location.href = `mailto:contact@arjuninfosolution.in?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:info@arjuninfosolution.in?subject=${subject}&body=${body}`;
         formFeedback.textContent =
           "Opened your email client with your project brief.";
         formFeedback.classList.add("success");
