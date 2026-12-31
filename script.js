@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Interactive Capabilities Switcher (GeekyAnts-style tabs)
+  // Interactive Capabilities Switcher (Home page)
   const switcherTabs = document.querySelectorAll(".switcher-tab");
   const capPanels = document.querySelectorAll(".cap-panel");
 
@@ -46,6 +46,51 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Case Studies Category Filter (Work page)
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const caseCards = document.querySelectorAll(".case-card[data-category]");
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.getAttribute("data-filter");
+
+      filterButtons.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+
+      caseCards.forEach((card) => {
+        const category = card.getAttribute("data-category");
+        if (filter === "all" || category === filter) {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+    });
+  });
+
+  // FAQ Accordion (Contact page)
+  document.querySelectorAll(".faq-question").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      if (!item) return;
+      const isOpen = item.classList.toggle("open");
+      const icon = btn.querySelector("span");
+      if (icon) icon.textContent = isOpen ? "−" : "+";
+    });
+  });
+
+  // Pre-fill plan from URL query (?plan=...) on Contact page
+  const params = new URLSearchParams(window.location.search);
+  const selectedPlan = params.get("plan");
+  const messageInput = document.getElementById("message");
+  if (selectedPlan && messageInput && !messageInput.value) {
+    messageInput.value = `Hi Arjun Info Solution, I'm interested in the "${selectedPlan}" engagement model. Please share next steps.`;
+  }
+
   // Scroll reveal animation
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
@@ -65,47 +110,34 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => el.classList.add("visible"));
   }
 
-  // Engagement Model quick-select -> scrolls to contact form and pre-fills details
-  const serviceSelect = document.getElementById("service");
-  const messageField = document.getElementById("message");
-
-  document.querySelectorAll(".select-plan-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const serviceVal = btn.getAttribute("data-service") || "";
-      const planName = btn.getAttribute("data-plan") || "";
-      if (serviceSelect && serviceVal) {
-        serviceSelect.value = serviceVal;
-      }
-      if (messageField && planName) {
-        messageField.value = `Hi Arjun Info Solution, I'm interested in the "${planName}" engagement model. Please share next steps.`;
-      }
-      const contactSection = document.getElementById("contact");
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: "smooth" });
-      }
-      if (messageField) {
-        setTimeout(() => messageField.focus(), 450);
-      }
-    });
-  });
-
-  // Contact form handling (static-friendly with validation + mailto fallback)
+  // Real AJAX Contact Form submission (FormSubmit.co + graceful mailto fallback)
   const contactForm = document.getElementById("contactForm");
   const formFeedback = document.getElementById("formFeedback");
+  const submitBtn = document.getElementById("submitBtn");
 
   if (contactForm && formFeedback) {
-    contactForm.addEventListener("submit", (e) => {
+    contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       formFeedback.className = "form-feedback";
+      formFeedback.textContent = "";
+
+      // Honeypot check
+      const honey = contactForm.querySelector('input[name="_honey"]');
+      if (honey && honey.value) return;
 
       const name = contactForm.name.value.trim();
       const email = contactForm.email.value.trim();
-      const phone = contactForm.phone.value.trim();
+      const phone = contactForm.phone ? contactForm.phone.value.trim() : "";
+      const company = contactForm.company ? contactForm.company.value.trim() : "";
       const service = contactForm.service.value.trim();
+      const budget = contactForm.budget ? contactForm.budget.value : "";
+      const timeline = contactForm.timeline ? contactForm.timeline.value : "";
+      const scale = contactForm.scale ? contactForm.scale.value : "";
+      const nda = contactForm.nda && contactForm.nda.checked ? "Yes" : "No";
       const message = contactForm.message.value.trim();
 
       if (!name || !email || !service || !message) {
-        formFeedback.textContent = "Please fill in all required fields.";
+        formFeedback.textContent = "Please fill in all required fields (*).";
         formFeedback.classList.add("error");
         return;
       }
@@ -117,16 +149,55 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const subject = encodeURIComponent(`New Project Brief: ${service} — ${name}`);
-      const body = encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nPrimary Focus: ${service}\n\nProject Brief:\n${message}`
-      );
-      window.location.href = `mailto:contact@arjuninfosolution.in?subject=${subject}&body=${body}`;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending Brief...";
+      }
 
-      formFeedback.textContent =
-        "Thank you! Your email client has been opened with your project brief.";
-      formFeedback.classList.add("success");
-      contactForm.reset();
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/contact@arjuninfosolution.in", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            _subject: `New Project Brief: ${service} — ${name}`,
+            name,
+            email,
+            phone: phone || "Not provided",
+            company: company || "Not provided",
+            service,
+            budget,
+            timeline,
+            scale,
+            nda_requested: nda,
+            message,
+          }),
+        });
+
+        if (!res.ok) throw new Error("Network response was not ok");
+
+        formFeedback.textContent =
+          "Project brief received! Our team will respond within 1 business day.";
+        formFeedback.classList.add("success");
+        contactForm.reset();
+      } catch {
+        // Fallback to mailto if FormSubmit endpoint is blocked/offline
+        const subject = encodeURIComponent(`New Project Brief: ${service} — ${name}`);
+        const body = encodeURIComponent(
+          `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nCompany: ${company || "Not provided"}\nService: ${service}\nScale: ${scale}\nBudget: ${budget}\nTimeline: ${timeline}\nNDA Requested: ${nda}\n\nDetails:\n${message}`
+        );
+        window.location.href = `mailto:contact@arjuninfosolution.in?subject=${subject}&body=${body}`;
+        formFeedback.textContent =
+          "Opened your email client with your project brief.";
+        formFeedback.classList.add("success");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Project Brief";
+        }
+      }
     });
   }
 });
