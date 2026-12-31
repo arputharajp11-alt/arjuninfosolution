@@ -62,7 +62,7 @@ export default {
         const insertId = result.meta?.last_row_id ?? null;
         const webhookUrl =
           env.GAS_WEBHOOK_URL ||
-          "https://script.google.com/macros/s/AKfycbwEeC71o-y6R48yQ1vsDnU8BXvbpi3t2HxkA_xuakSc3BA7itWQxqbsqcmNtr1PYwZs/exec";
+          "https://script.google.com/macros/s/AKfycbwWwPh5_YoueVcvpoxeZd48QA9PQgpGgUuzyHGTzzYFy987Rwcza-ammLIdbx2M2bw5EQ/exec";
         let emailed = false;
 
         if (webhookUrl) {
