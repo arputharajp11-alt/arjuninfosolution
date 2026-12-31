@@ -60,11 +60,14 @@ export default {
           .run();
 
         const insertId = result.meta?.last_row_id ?? null;
+        const webhookUrl =
+          env.GAS_WEBHOOK_URL ||
+          "https://script.google.com/macros/s/AKfycbwEeC71o-y6R48yQ1vsDnU8BXvbpi3t2HxkA_xuakSc3BA7itWQxqbsqcmNtr1PYwZs/exec";
         let emailed = false;
 
-        if (env.GAS_WEBHOOK_URL) {
+        if (webhookUrl) {
           try {
-            const gasRes = await fetch(env.GAS_WEBHOOK_URL, {
+            const gasRes = await fetch(webhookUrl, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
