@@ -59,8 +59,37 @@ export default {
           .bind(name, email, phone, company, service, sector, scale, budget, timeline, ndaRequested, message)
           .run();
 
+        const insertId = result.meta?.last_row_id ?? null;
+        let emailed = false;
+
+        if (env.GAS_WEBHOOK_URL) {
+          try {
+            const gasRes = await fetch(env.GAS_WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: insertId,
+                name,
+                email,
+                phone,
+                company,
+                service,
+                sector,
+                scale,
+                budget,
+                timeline,
+                nda_requested: ndaRequested,
+                message,
+              }),
+            });
+            emailed = gasRes.ok;
+          } catch {
+            emailed = false;
+          }
+        }
+
         return Response.json(
-          { ok: true, id: result.meta?.last_row_id ?? null },
+          { ok: true, id: insertId, emailed },
           { status: 201 }
         );
       } catch (err) {

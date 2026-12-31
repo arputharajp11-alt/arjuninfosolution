@@ -170,34 +170,17 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       try {
-        const [d1Result, emailResult] = await Promise.allSettled([
-          fetch("/api/contact", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify(payload),
-          }),
-          fetch("https://formsubmit.co/ajax/info@arjuninfosolution.in", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify({
-              _subject: `New Project Brief: ${service} — ${name}`,
-              _cc: "arjuninfosolution@googlegroups.com",
-              ...payload,
-            }),
-          }),
-        ]);
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
 
-        const d1Ok = d1Result.status === "fulfilled" && d1Result.value.ok;
-        const emailOk = emailResult.status === "fulfilled" && emailResult.value.ok;
-
-        if (!d1Ok && !emailOk) {
-          throw new Error("Both D1 and email delivery failed");
+        if (!res.ok) {
+          throw new Error("Failed to submit inquiry");
         }
 
         formFeedback.textContent =
@@ -205,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formFeedback.classList.add("success");
         contactForm.reset();
       } catch {
-        // Fallback to mailto if both endpoints are unavailable
+        // Fallback to mailto if /api/contact is unavailable
         const subject = encodeURIComponent(`New Project Brief: ${service} — ${name}`);
         const body = encodeURIComponent(
           `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "Not provided"}\nCompany: ${company || "Not provided"}\nService: ${service}\nSector: ${sector}\nScale: ${scale}\nBudget: ${budget}\nTimeline: ${timeline}\nNDA Requested: ${nda}\n\nDetails:\n${message}`
